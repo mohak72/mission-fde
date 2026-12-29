@@ -12,7 +12,7 @@
 8. FR8: The system runs an evaluation harness against a fixed 20-incident synthetic set and reports retrieval hit-rate and an LLM-judge usefulness score as numbers that can be quoted.
 9. FR9: The system exposes a FastMCP tool interface so an external agent (e.g., Claude Code) can invoke "triage this alert" directly.
 10. FR10: The system filters/scrubs PII from alert payloads before they are indexed or sent to any model.
-11. FR11: The system supports per-team/per-cluster metadata filters on runbook retrieval so one team's alert cannot surface another team's runbook/data.
+11. FR11: The system supports per-team/per-cluster metadata filters on runbook retrieval so one team's alert cannot surface another team's runbook/data. **Deferred beyond M1** (Sprint Change Proposal 2026-11-17, approved 2026-12-29): M1 is single-tenant (NFR6), the `team` columns exist but retrieval does not filter on them, and no M1 story builds the filter. If it is built later, the eval baseline (Stories 3.4/4.2) must be re-run because filtering changes retrieval results.
 
 ## Non Functional
 

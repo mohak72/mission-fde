@@ -1,6 +1,32 @@
 # Sprint Change Proposal — 2026-11-17
 
-**Status: PROPOSED — nothing in this document is approved or applied.**
+**Status: APPROVED by Mohak on 2026-12-29. Document edits applied the same day; code changes and new story drafts are still to do (see "Approval record" below).**
+
+## Approval record — 2026-12-29
+
+Decisions from section 10:
+
+1. **Hand-off:** its own Story 2.5. Approved as recommended.
+2. **Hand-off mechanism:** in-process `BackgroundTasks` accepted for M1, covered by the blanket approval. An in-flight run is lost on restart.
+3. **PII scope for Story 2.4:** emails, phone numbers and credential-shaped strings, as drafted. IP addresses are not scrubbed.
+4. **Circuit breaker:** descoped from M1.
+5. **FR11 per-team filter:** deferred beyond M1 (explicit decision). No Story 2.6.
+6. **Kubernetes timeout:** change the code to 5s and make it a setting.
+7. **Numbering:** new stories are 2.4 and 2.5.
+
+Applied on 2026-12-29:
+
+- `prd/epic-2-…md`: Stories 2.4 and 2.5 appended. `prd/epic-list.md`: Epic 2 line extended. `prd/requirements.md`: FR11 marked deferred.
+- `architecture/error-handling-strategy.md`: circuit breaker marked deferred. `architecture/checklist-results-report.md`: circuit-breaker wording replaced, FR11 deferral noted.
+- Story drafts 3.2, 3.3, 3.4, 4.1, 4.3 edited as listed in sections 3–5. One deviation: in 3.2, Known Gaps #1 and #8 are marked resolved in place, not deleted, so the numbering that other text refers to stays valid.
+
+Not yet done:
+
+- Draft Story 2.4, then Story 2.5 (Bob, SM).
+- Kubernetes timeout chore PR (code).
+- Items 2–5 of section 7 (NFR7 log assertion, exception-hierarchy doc, NFR4 wording, `structlog` version) were not part of the approved edits and remain open.
+
+The text below is the proposal as written on 2026-11-17.
 Prepared by Sarah (PO) using `correct-course` in batch mode, with John (PM) reasoning on scope for Gaps 1–2 and Winston (Architect) on technical direction for Gaps 3–4. No PRD, architecture, story or code file has been changed.
 
 ## 1. Trigger
