@@ -40,3 +40,31 @@ so that I can trust the diagnosis reflects what's actually happening right now, 
 2: The tool is strictly read-only — no code path from this node to any write/mutating kubectl verb (NFR5).
 3: The final proposal cites specific live evidence (e.g., "pod X in CrashLoopBackOff, restart count N") alongside the runbook citation.
 4: If the cluster/tool call fails or times out, the system still returns a diagnosis, clearly flagged as "not grounded in live state," rather than failing the whole pipeline.
+
+## Story 2.4 PII Scrubbing at Ingestion
+
+As a platform operator,
+I want PII and credential-shaped strings removed from an alert before it is stored or used,
+so that nothing downstream — retrieval, the model provider, logs or traces — ever sees them (FR10).
+
+### Acceptance Criteria
+
+1: A rule-based scrubber replaces email addresses, phone numbers and credential-shaped strings (bearer tokens, cloud access keys) in alert label and annotation values with a typed placeholder (e.g. `[REDACTED:email]`). Keys are never altered.
+2: Scrubbing happens inside the Ingestion Module before the alert is persisted, so the stored payload is the scrubbed one and both entry points (webhook now, MCP in Story 5.2) get it without duplicating logic.
+3: Scrubbing is deterministic and leaves the alert ID and the labels used to identify resources (`alertname`, `namespace`, `pod`, `deployment`, `team`) intact unless a value itself matches a pattern.
+4: A test ingests an alert containing each PII type and asserts none of the raw values appear in the stored payload, the retrieval query text, the LLM prompt, or any log line emitted during the run.
+5: Unit tests cover each pattern and assert ordinary Kubernetes names, image tags and runbook-style text are not falsely redacted.
+
+## Story 2.5 Webhook-to-Pipeline Hand-off
+
+As an on-call engineer,
+I want an accepted alert to start a diagnosis run automatically,
+so that a diagnosis exists without anyone invoking the pipeline by hand.
+
+### Acceptance Criteria
+
+1: A newly ingested (non-duplicate) alert starts exactly one pipeline run. The webhook still returns 202 without waiting for the run to finish.
+2: A duplicate delivery of the same alert ID starts no pipeline run (completes FR2 and the second half of Story 1.2 AC3).
+3: The decision "should this alert start a run" is made in the Ingestion Module, not in the route, so the MCP entry point (Story 5.2) reuses it.
+4: A pipeline failure does not change the webhook response and does not crash the service; the run is left in an inspectable `failed` state.
+5: An integration test posts a signed alert and asserts a `PipelineRun` (and, for a matching runbook, a `DiagnosisProposal`) is persisted for it, with the LLM gateway mocked.

@@ -22,7 +22,7 @@
 ### External API Errors (Bedrock/OCI Gen AI via Gateway; Kubernetes API via Cluster Evidence Tool)
 
 - **Retry Policy:** Exponential backoff with jitter, max 3 attempts, only for transient errors (timeouts, 5xx, throttling responses) — never retried for 4xx/bad-request-shaped provider errors, which indicate a bug, not transience.
-- **Circuit Breaker:** The Gateway trips per-provider after N consecutive failures within a rolling window and fails fast rather than queuing more calls behind a known-bad provider — this protects the rate-limit budget (NFR1) from being burned on calls that will fail anyway.
+- **Circuit Breaker:** Deferred — not built in M1. No PRD requirement asks for one, and with a single provider, retries capped at 3 attempts and the Story 3.2 rate limiter bounding spend, the retry policy and limiter are the only protections. Revisit when a second provider exists (Story 5.1) or if sustained provider outages are observed.
 - **Timeout Configuration:** LLM calls: 30s. Kubernetes API calls: 5s — deliberately short, because Story 2.3 AC4's graceful degradation depends on failing fast, not hanging the whole pipeline waiting on a slow cluster.
 - **Error Translation:** Raw `botocore.exceptions.ClientError` and `kubernetes.client.exceptions.ApiException` are caught and translated to `GatewayError`/`ClusterEvidenceError` at the Gateway/Cluster Evidence Tool boundary respectively — nothing outside those two modules may catch a raw provider SDK exception (this is a Critical Rule below, not just a suggestion).
 
